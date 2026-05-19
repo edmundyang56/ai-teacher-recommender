@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI教师推荐系统 - Phase 3 成果展示</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.1rem; opacity: 0.9; }
+        .phase-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-title i {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 0;
+            gap: 15px;
+        }
+        .flow-step {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f7 0%, #fff0f5 100%);
+            border-radius: 12px;
+            position: relative;
+        }
+        .flow-step .num {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 12px;
+        }
+        .flow-step h4 { color: #333; margin-bottom: 8px; font-size: 1rem; }
+        .flow-step p { color: #666; font-size: 0.85rem; }
+        .flow-arrow {
+            color: #f5576c;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            margin-top: 15px;
+        }
+        .code-block code { white-space: pre; }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .feature-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #f5576c;
+        }
+        .feature-item h3 { color: #333; margin-bottom: 10px; font-size: 1.1rem; }
+        .feature-item p { color: #666; font-size: 0.9rem; line-height: 1.6; }
+        .highlight {
+            background: linear-gradient(135deg, rgba(240,147,251,0.1) 0%, rgba(245,87,108,0.1) 100%);
+            border-left: 4px solid #f5576c;
+            padding: 15px 20px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 15px;
+        }
+        .highlight p { color: #333; font-size: 0.95rem; line-height: 1.7; }
+        .cli-demo {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .cli-header {
+            background: #2d2d2d;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cli-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f56;
+        }
+        .cli-dot:nth-child(2) { background: #ffbd2e; }
+        .cli-dot:nth-child(3) { background: #27c93f; }
+        .cli-content {
+            padding: 20px;
+            color: #d4d4d4;
+            font-family: 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .cli-content .prompt { color: #4ec9b0; }
+        .cli-content .command { color: #569cd6; }
+        .cli-content .output { color: #d4d4d4; }
+        .cli-content .success { color: #6a9955; }
+        .cli-content .info { color: #4fc1ff; }
+        .cli-content .warning { color: #dcdcaa; }
+        .footer { text-align: center; color: white; margin-top: 40px; opacity: 0.8; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AI教师推荐系统</h1>
+            <p>智能需求解析，精准匹配推荐</p>
+            <span class="phase-tag">Phase 3: AI需求解析</span>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>🔄</i>
+                <span>混合解析架构</span>
+            </div>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="num">1</div>
+                    <h4>接收输入</h4>
+                    <p>自然语言描述需求</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="num">2</div>
+                    <h4>AI智能解析</h4>
+                    <p>调用LLM理解意图</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="num">3</div>
+                    <h4>结构化回退</h4>
+                    <p>AI失败时自动降级</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="num">4</div>
+                    <h4>生成推荐</h4>
+                    <p>匹配最适教师</p>
+                </div>
+            </div>
+            <div class="highlight">
+                <p><strong>智能降级策略：</strong>当LLM服务不可用或调用失败时，系统自动切换到规则解析模式，确保服务始终可用。</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>🔧</i>
+                <span>核心功能实现</span>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h3>📝 自然语言解析</h3>
+                    <p>支持任意形式的自然语言输入，自动识别科目、年级、学历、价格等关键信息</p>
+                </div>
+                <div class="feature-item">
+                    <h3>🎯 意图识别</h3>
+                    <p>智能理解用户真实需求，支持多意图识别和上下文记忆</p>
+                </div>
+                <div class="feature-item">
+                    <h3>💾 需求累积</h3>
+                    <p>支持分多次描述需求，系统自动合并和累积筛选条件</p>
+                </div>
+                <div class="feature-item">
+                    <h3>🔄 无缝回退</h3>
+                    <p>AI解析失败时自动切换到规则解析，保证服务可用性</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>💻</i>
+                <span>交互式CLI演示</span>
+            </div>
+            <div class="cli-demo">
+                <div class="cli-header">
+                    <div class="cli-dot"></div>
+                    <div class="cli-dot"></div>
+                    <div class="cli-dot"></div>
+                    <span style="color: #888; margin-left: 12px;">Terminal - Interactive Mode</span>
+                </div>
+                <div class="cli-content">
+                    <div><span class="prompt">$</span> <span class="command">teacher-cli chat</span></div>
+                    <div style="margin-top: 15px;">
+                        <span class="success">============================================================</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="success">🤖 欢迎使用 AI教师推荐系统 - 交互式对话</span>
+                    </div>
+                    <div>
+                        <span class="success">============================================================</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="info">💡 您可以用自然语言描述您的需求</span>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <span class="prompt">[OPENAI]</span> <span class="output">请输入您的需求:</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="command">帮我找一位教高中数学的老师</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="warning">🤔 正在分析您的需求...</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="success">📋 解析结果:</span>
+                    </div>
+                    <div>
+                        <span class="output">   解析来源: AI智能解析</span>
+                    </div>
+                    <div>
+                        <span class="output">   置信度: 0.9 (高)</span>
+                    </div>
+                    <div style="margin-top: 5px;">
+                        <span class="output">   已识别的需求:</span>
+                    </div>
+                    <div>
+                        <span class="output">   - 科目: 数学</span>
+                    </div>
+                    <div>
+                        <span class="output">   - 年级: 高中</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="prompt">[OPENAI]</span> <span class="output">请输入您的需求:</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="command">价格200以内，评分4.5以上</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="success">📋 解析结果:</span>
+                    </div>
+                    <div>
+                        <span class="output">   已识别的需求:</span>
+                    </div>
+                    <div>
+                        <span class="output">   - 科目: 数学</span>
+                    </div>
+                    <div>
+                        <span class="output">   - 年级: 高中</span>
+                    </div>
+                    <div>
+                        <span class="output">   - 最低评分: 4.5分</span>
+                    </div>
+                    <div>
+                        <span class="output">   - 价格区间: 0 - 200元/小时</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>📁</i>
+                <span>核心文件结构</span>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h3>requirement-parser.ts</h3>
+                    <p>混合解析器：AI解析 + 结构化回退，支持置信度评估</p>
+                </div>
+                <div class="feature-item">
+                    <h3>requirement-service.ts</h3>
+                    <p>需求管理服务：上下文记忆、需求累积、智能合并</p>
+                </div>
+                <div class="feature-item">
+                    <h3>interactive-recommend.ts</h3>
+                    <p>交互式CLI：自然语言对话、多轮交互、状态管理</p>
+                </div>
+                <div class="feature-item">
+                    <h3>llm-service.ts</h3>
+                    <p>LLM服务封装：多提供商支持、智能路由</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>🚀</i>
+                <span>使用示例</span>
+            </div>
+            <div class="code-block">
+                <code>import { RequirementParser } from './services';
+
+// 1. AI智能解析（优先）
+const result = await RequirementParser.parseNaturalLanguage(
+  "帮我找一位教高中数学的老师，硕士学历，评分4.5以上"
+);
+console.log(result.input);       // { subject: '数学', grade: '高中', education: '硕士', ratingMin: 4.5 }
+console.log(result.confidence);   // 0.9
+console.log(result.source);      // 'ai'
+
+// 2. 解析失败时自动回退到结构化解析
+const fallbackResult = await RequirementParser.parseNaturalLanguage("数学老师");
+console.log(fallbackResult.source);  // 'structured'
+
+// 3. 交互式CLI
+$ teacher-cli chat</code>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>✨</i>
+                <span>Phase 3 完成特性</span>
+            </div>
+            <div class="highlight">
+                <p>
+                    ✅ 混合解析器（AI + 结构化回退）<br>
+                    ✅ 置信度评估机制<br>
+                    ✅ 交互式自然语言对话<br>
+                    ✅ 需求累积与上下文记忆<br>
+                    ✅ 智能多轮对话支持<br>
+                    ✅ 降级策略保证服务可用性
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>AI教师推荐系统 - Phase 3 AI需求解析</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">是否继续开发 Phase 4: 桌面应用？请告诉我！</p>
+        </div>
+    </div>
+</body>
+</html>

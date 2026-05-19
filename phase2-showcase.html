@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI教师推荐系统 - Phase 2 成果展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .phase-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+        .card-title {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-title i {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .feature-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        .feature-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .feature-item p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            margin-top: 15px;
+        }
+        .code-block code {
+            white-space: pre;
+        }
+        .api-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .api-table th, .api-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .api-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        .api-table tr:hover {
+            background: #f8f9fa;
+        }
+        .provider-badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .provider-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .highlight {
+            background: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 15px;
+        }
+        .highlight p {
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .workflow-diagram {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 0;
+            position: relative;
+        }
+        .workflow-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 23px;
+            bottom: -15px;
+            width: 2px;
+            height: 15px;
+            background: #ddd;
+        }
+        .workflow-step .num {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .workflow-step .content {
+            flex: 1;
+        }
+        .workflow-step .content h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .workflow-step .content p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .cli-demo {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .cli-header {
+            background: #2d2d2d;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cli-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f56;
+        }
+        .cli-dot:nth-child(2) { background: #ffbd2e; }
+        .cli-dot:nth-child(3) { background: #27c93f; }
+        .cli-content {
+            padding: 20px;
+            color: #d4d4d4;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .cli-content .prompt { color: #4ec9b0; }
+        .cli-content .command { color: #569cd6; }
+        .cli-content .output { color: #d4d4d4; }
+        .cli-content .success { color: #6a9955; }
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 AI教师推荐系统</h1>
+            <p>智能匹配，精准推荐</p>
+            <span class="phase-tag">Phase 2: 核心推荐功能 - 大模型接入版</span>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>⚡</i>
+                <span>大模型接入方案说明</span>
+            </div>
+            <div class="highlight">
+                <p><strong>回答您的问题：</strong>接入大模型推荐功能，<strong>不需要自己训练模型</strong>，直接接入公司的预训练模型API即可。这是目前最主流、最高效的实现方式。</p>
+            </div>
+            <div style="margin-top: 20px;">
+                <h3 style="color: #333; margin-bottom: 15px;">两种方案对比</h3>
+                <table class="api-table">
+                    <thead>
+                        <tr>
+                            <th>对比维度</th>
+                            <th>接入预训练模型API（推荐）</th>
+                            <th>自己训练模型</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>实现难度</td>
+                            <td>简单，调用API即可</td>
+                            <td>复杂，需要ML团队</td>
+                        </tr>
+                        <tr>
+                            <td>开发周期</td>
+                            <td>快速，几天即可完成</td>
+                            <td>漫长，数周甚至数月</td>
+                        </tr>
+                        <tr>
+                            <td>计算资源</td>
+                            <td>无需GPU等硬件</td>
+                            <td>需要大量GPU资源</td>
+                        </tr>
+                        <tr>
+                            <td>数据需求</td>
+                            <td>仅需业务数据</td>
+                            <td>需要大量训练数据</td>
+                        </tr>
+                        <tr>
+                            <td>成本</td>
+                            <td>按调用量付费，成本可控</td>
+                            <td>高成本（硬件+人力）</td>
+                        </tr>
+                        <tr>
+                            <td>模型质量</td>
+                            <td>使用最先进的模型</td>
+                            <td>取决于训练数据和技术</td>
+                        </tr>
+                        <tr>
+                            <td>维护成本</td>
+                            <td>低，服务商维护</td>
+                            <td>高，需持续迭代优化</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>🔗</i>
+                <span>支持的LLM提供商</span>
+            </div>
+            <div class="provider-badges">
+                <span class="provider-badge">OpenAI (GPT-3.5/4)</span>
+                <span class="provider-badge">阿里云 通义千问</span>
+                <span class="provider-badge">腾讯云 混元大模型</span>
+            </div>
+            <div class="code-block">
+                <code>// 配置LLM服务示例
+RecommendationService.configureLLMWithProvider(
+  'openai',           // 提供商: openai/aliyun/tencent
+  'your-api-key',     // API Key
+  'gpt-3.5-turbo'     // 模型名称(可选)
+);
+
+// 使用AI推荐
+const results = await RecommendationService.recommendWithLLM(
+  '帮我找一位数学好、教学有趣的高中老师'
+);</code>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>🔄</i>
+                <span>AI推荐工作流程</span>
+            </div>
+            <div class="workflow-diagram">
+                <div class="workflow-step">
+                    <div class="num">1</div>
+                    <div class="content">
+                        <h4>接收自然语言需求</h4>
+                        <p>用户输入："帮我找一位数学好、教学有趣的高中老师"</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="num">2</div>
+                    <div class="content">
+                        <h4>LLM解析需求</h4>
+                        <p>调用大模型API解析用户意图，提取关键参数：科目、教学风格、年级等</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="num">3</div>
+                    <div class="content">
+                        <h4>智能匹配算法</h4>
+                        <p>结合解析结果和教师数据库，使用AI进行深度匹配分析</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="num">4</div>
+                    <div class="content">
+                        <h4>生成推荐结果</h4>
+                        <p>返回匹配度评分、排名和推荐理由</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>💻</i>
+                <span>CLI命令使用示例</span>
+            </div>
+            <div class="cli-demo">
+                <div class="cli-header">
+                    <div class="cli-dot"></div>
+                    <div class="cli-dot"></div>
+                    <div class="cli-dot"></div>
+                    <span style="color: #888; margin-left: 12px;">Terminal</span>
+                </div>
+                <div class="cli-content">
+                    <div><span class="prompt">$</span> <span class="command">recommend ask "帮我找一位数学好、教学有趣的高中老师" -k sk-xxx -p openai</span></div>
+                    <div style="margin-top: 15px;">
+                        <span class="output">🤖 正在使用 OPENAI 分析您的需求: "帮我找一位数学好、教学有趣的高中老师"</span>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <span class="success">========== AI智能推荐结果 ==========</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="output">排名 | 匹配度 | 姓名 | 学历 | 教龄 | 评分</span>
+                    </div>
+                    <div style="margin-top: 5px;">
+                        <span class="output">---- | -------- | ---- | ---- | ---- | ----</span>
+                    </div>
+                    <div style="margin-top: 5px;">
+                        <span class="output">   1 | ██████████ 95% | 张老师 | 硕士 |  8年 | 4.9</span>
+                    </div>
+                    <div style="margin-top: 5px;">
+                        <span class="output">   2 | ████████░░ 82% | 李老师 | 博士 | 10年 | 4.8</span>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <span class="success">========== 推荐理由 ==========</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="output">1. [张老师] 数学科目专家，教学风格生动有趣，教龄8年经验丰富</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>📁</i>
+                <span>核心文件结构</span>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h3>llm-service.ts</h3>
+                    <p>多提供商LLM服务封装，支持OpenAI、阿里云、腾讯云API调用</p>
+                </div>
+                <div class="feature-item">
+                    <h3>recommendation-service.ts</h3>
+                    <p>推荐服务核心，集成AI推荐和传统算法两种模式</p>
+                </div>
+                <div class="feature-item">
+                    <h3>recommend.ts</h3>
+                    <p>CLI命令行工具，支持自然语言交互和参数配置</p>
+                </div>
+                <div class="feature-item">
+                    <h3>matching-algorithm.ts</h3>
+                    <p>传统加权评分算法，作为AI失败时的fallback</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i>🛡️</i>
+                <span>容错机制</span>
+            </div>
+            <div class="highlight">
+                <p><strong>降级策略：</strong>当LLM API调用失败或未配置时，系统会自动降级到传统加权评分算法，确保服务可用性。</p>
+            </div>
+            <div class="code-block">
+                <code>try {
+  // 优先使用AI推荐
+  results = await RecommendationService.recommendWithLLM(input);
+} catch (error) {
+  // AI失败时回退到传统算法
+  console.warn('LLM调用失败，使用传统算法');
+  const requirement = RequirementParser.parseFallback(input);
+  results = RecommendationService.recommend(requirement);
+}</code>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>AI教师推荐系统 - Phase 2 核心推荐功能（大模型接入版）</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">如需继续开发 Phase 3: AI需求解析 或 Phase 4: 桌面应用，请告诉我！</p>
+        </div>
+    </div>
+</body>
+</html>

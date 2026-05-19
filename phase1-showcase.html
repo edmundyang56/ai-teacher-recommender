@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI教师推荐Agent - Phase 1 成果展示</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1a1a2e;
+      --secondary: #16213e;
+      --accent: #e94560;
+      --accent2: #0f3460;
+      --text: #eaeaea;
+      --text-muted: #a0a0a0;
+      --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(233, 69, 96, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 40% 70%, rgba(79, 172, 254, 0.1) 0%, transparent 40%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.03;
+      z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 20px;
+      background: var(--gradient-2);
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .header h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 56px;
+      font-weight: 700;
+      background: var(--gradient-5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+    }
+
+    .header p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 60px;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stat-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-1);
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+
+    .stat-card:nth-child(2)::before { background: var(--gradient-2); }
+    .stat-card:nth-child(3)::before { background: var(--gradient-3); }
+    .stat-card:nth-child(4)::before { background: var(--gradient-4); }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 40px rgba(233, 69, 96, 0.2);
+    }
+
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .stat-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .stat-number {
+      font-size: 48px;
+      font-weight: 700;
+      font-family: 'Noto Serif SC', serif;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card:nth-child(2) .stat-number { background: var(--gradient-2); -webkit-background-clip: text; background-clip: text; }
+    .stat-card:nth-child(3) .stat-number { background: var(--gradient-3); -webkit-background-clip: text; background-clip: text; }
+    .stat-card:nth-child(4) .stat-number { background: var(--gradient-4); -webkit-background-clip: text; background-clip: text; }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 60px;
+      animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+
+    .section-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 6px;
+      height: 36px;
+      background: var(--gradient-2);
+      border-radius: 3px;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+      background: var(--gradient-1);
+    }
+
+    .feature-card:nth-child(2) .feature-icon { background: var(--gradient-2); }
+    .feature-card:nth-child(3) .feature-icon { background: var(--gradient-3); }
+    .feature-card:nth-child(4) .feature-icon { background: var(--gradient-4); }
+    .feature-card:nth-child(5) .feature-icon { background: var(--gradient-5); }
+    .feature-card:nth-child(6) .feature-icon { background: var(--gradient-1); }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .feature-status {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(67, 233, 123, 0.2);
+      color: #43e97b;
+    }
+
+    /* Architecture */
+    .architecture {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 40px;
+    }
+
+    .arch-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .arch-layer {
+      background: var(--secondary);
+      border: 2px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 24px 32px;
+      text-align: center;
+      min-width: 160px;
+      transition: all 0.3s ease;
+    }
+
+    .arch-layer:hover {
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .arch-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .arch-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .arch-arrow {
+      font-size: 32px;
+      color: var(--accent);
+      animation: arrowPulse 1s infinite;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50% { opacity: 0.5; transform: translateX(5px); }
+    }
+
+    /* Commands */
+    .commands-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .command-item {
+      background: var(--secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .command-item:hover {
+      border-color: var(--accent);
+      transform: translateX(8px);
+    }
+
+    .command-cmd {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      background: var(--glass-bg);
+      padding: 8px 16px;
+      border-radius: 8px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .command-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Test Results */
+    .test-results {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .test-item {
+      text-align: center;
+      padding: 16px;
+      background: rgba(67, 233, 123, 0.1);
+      border: 1px solid rgba(67, 233, 123, 0.3);
+      border-radius: 12px;
+    }
+
+    .test-check {
+      font-size: 28px;
+      color: #43e97b;
+    }
+
+    .test-name {
+      font-size: 12px;
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+
+    /* Database Schema */
+    .db-schema {
+      background: var(--secondary);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .db-table {
+      padding: 24px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .db-table:last-child {
+      border-bottom: none;
+    }
+
+    .db-table-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .db-table-icon {
+      font-size: 24px;
+    }
+
+    .db-table-name {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .db-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .db-field {
+      background: var(--glass-bg);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .progress-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .progress-percent {
+      font-size: 24px;
+      font-weight: 700;
+      background: var(--gradient-2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: var(--secondary);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gradient-2);
+      border-radius: 6px;
+      width: 0%;
+      transition: width 1.5s ease-out;
+    }
+
+    .phase-list {
+      margin-top: 24px;
+    }
+
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .phase-item:last-child {
+      border-bottom: none;
+    }
+
+    .phase-status {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .phase-status.completed {
+      background: rgba(67, 233, 123, 0.2);
+      color: #43e97b;
+    }
+
+    .phase-status.current {
+      background: rgba(233, 69, 96, 0.2);
+      color: var(--accent);
+      animation: pulse 1s infinite;
+    }
+
+    .phase-status.pending {
+      background: var(--glass-bg);
+      color: var(--text-muted);
+    }
+
+    .phase-info {
+      flex: 1;
+    }
+
+    .phase-name {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .phase-duration {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 60px;
+      padding: 40px;
+      border-top: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .commands-list { grid-template-columns: 1fr; }
+      .test-results { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 { font-size: 36px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .arch-diagram { flex-direction: column; }
+      .arch-arrow { transform: rotate(90deg); }
+      .test-results { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"></div>
+  <div class="noise-overlay"></div>
+  
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <span class="badge">✨ Phase 1 已完成</span>
+      <h1>AI教师推荐Agent</h1>
+      <p>基于人工智能的智能教师匹配系统 - 数据层与基础设施阶段成果展示</p>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">📦</span>
+        <div class="stat-number">6</div>
+        <div class="stat-label">核心模块</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🧪</span>
+        <div class="stat-number">14</div>
+        <div class="stat-label">测试用例</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">📋</span>
+        <div class="stat-number">11</div>
+        <div class="stat-label">CLI命令</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🎯</span>
+        <div class="stat-number">100%</div>
+        <div class="stat-label">测试通过</div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <section class="section">
+      <h2 class="section-title">已完成功能</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-status">✓ 已完成</span>
+          <div class="feature-icon">🗄️</div>
+          <h3 class="feature-title">SQLite 数据库</h3>
+          <p class="feature-desc">使用 sql.js 实现轻量级本地数据库，支持持久化存储，包含教师表、需求表、推荐历史表</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-status">✓ 已完成</span>
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">数据模型</h3>
+          <p class="feature-desc">完整的 TypeScript 接口定义，涵盖教师、需求、推荐记录等核心实体</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-status">✓ 已完成</span>
+          <div class="feature-icon">🔧</div>
+          <h3 class="feature-title">DAO 数据访问层</h3>
+          <p class="feature-desc">封装完整 CRUD 操作，支持多条件筛选查询，数据验证与异常处理</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-status">✓ 已完成</span>
+          <div class="feature-icon">📥</div>
+          <h3 class="feature-title">Excel 导入</h3>
+          <p class="feature-desc">支持批量导入教师数据，自动解析字段类型，生成导入错误报告</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-status">✓ 已完成</span>
+          <div class="feature-icon">📤</div>
+          <h3 class="feature-title">Excel 导出</h3>
+          <p class="feature-desc">一键导出所有教师数据为标准 Excel 格式，便于备份和查看</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-status">✓ 已完成</span>
+          <div class="feature-icon">💻</div>
+          <h3 class="feature-title">CLI 命令行</h3>
+          <p class="feature-desc">功能完整的命令行工具，支持数据管理全部操作</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section">
+      <h2 class="section-title">技术架构</h2>
+      <div class="architecture">
+        <div class="arch-diagram">
+          <div class="arch-layer">
+            <div class="arch-icon">💻</div>
+            <div class="arch-title">CLI 工具</div>
+          </div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-layer">
+            <div class="arch-icon">🎯</div>
+            <div class="arch-title">服务层</div>
+          </div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-layer">
+            <div class="arch-icon">🔗</div>
+            <div class="arch-title">DAO 层</div>
+          </div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-layer">
+            <div class="arch-icon">🗄️</div>
+            <div class="arch-title">SQLite</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Database Schema -->
+    <section class="section">
+      <h2 class="section-title">数据库表结构</h2>
+      <div class="db-schema">
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="db-table-icon">👨‍🏫</span>
+            <span class="db-table-name">teachers - 教师表</span>
+          </div>
+          <div class="db-fields">
+            <span class="db-field">id</span>
+            <span class="db-field">name</span>
+            <span class="db-field">education</span>
+            <span class="db-field">teaching_years</span>
+            <span class="db-field">subjects</span>
+            <span class="db-field">school</span>
+            <span class="db-field">interactivity</span>
+            <span class="db-field">strictness</span>
+            <span class="db-field">fun_level</span>
+            <span class="db-field">rating</span>
+            <span class="db-field">review_count</span>
+            <span class="db-field">success_cases</span>
+            <span class="db-field">price_min</span>
+            <span class="db-field">price_max</span>
+            <span class="db-field">available_times</span>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="db-table-icon">📝</span>
+            <span class="db-table-name">student_requirements - 学生需求表</span>
+          </div>
+          <div class="db-fields">
+            <span class="db-field">id</span>
+            <span class="db-field">subject</span>
+            <span class="db-field">grade</span>
+            <span class="db-field">education_required</span>
+            <span class="db-field">teaching_years_min</span>
+            <span class="db-field">interactivity</span>
+            <span class="db-field">rating_min</span>
+            <span class="db-field">price_min</span>
+            <span class="db-field">price_max</span>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="db-table-icon">🎯</span>
+            <span class="db-table-name">recommendation_records - 推荐历史表</span>
+          </div>
+          <div class="db-fields">
+            <span class="db-field">id</span>
+            <span class="db-field">requirement_id</span>
+            <span class="db-field">teacher_id</span>
+            <span class="db-field">match_score</span>
+            <span class="db-field">match_reason</span>
+            <span class="db-field">rank</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI Commands -->
+    <section class="section">
+      <h2 class="section-title">CLI 命令</h2>
+      <div class="commands-list">
+        <div class="command-item">
+          <span class="command-cmd">list</span>
+          <span class="command-desc">列出所有教师</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">add -n &lt;姓名&gt;</span>
+          <span class="command-desc">添加新教师</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">show &lt;id&gt;</span>
+          <span class="command-desc">查看教师详情</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">update &lt;id&gt;</span>
+          <span class="command-desc">更新教师信息</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">delete &lt;id&gt;</span>
+          <span class="command-desc">删除教师</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">import &lt;file&gt;</span>
+          <span class="command-desc">从 Excel 导入</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">export &lt;file&gt;</span>
+          <span class="command-desc">导出到 Excel</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">template &lt;file&gt;</span>
+          <span class="command-desc">生成导入模板</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">clear [-f]</span>
+          <span class="command-desc">清空所有数据</span>
+        </div>
+        <div class="command-item">
+          <span class="command-cmd">stats</span>
+          <span class="command-desc">显示统计信息</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test Results -->
+    <section class="section">
+      <h2 class="section-title">单元测试结果</h2>
+      <div class="test-results">
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">create</div>
+        </div>
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">findById</div>
+        </div>
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">findAll</div>
+        </div>
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">update</div>
+        </div>
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">delete</div>
+        </div>
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">count</div>
+        </div>
+        <div class="test-item">
+          <div class="test-check">✓</div>
+          <div class="test-name">filter</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress -->
+    <section class="section">
+      <h2 class="section-title">开发进度</h2>
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-title">整体进度</span>
+          <span class="progress-percent">25%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 25%;"></div>
+        </div>
+        <div class="phase-list">
+          <div class="phase-item">
+            <div class="phase-status completed">✓</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 1: 数据层与基础设施</div>
+              <div class="phase-duration">2周 · 已完成</div>
+            </div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status current">▶</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 2: 核心推荐功能</div>
+              <div class="phase-duration">2周 · 待开发</div>
+            </div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status pending">○</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 3: AI需求解析</div>
+              <div class="phase-duration">1周 · 待开发</div>
+            </div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status pending">○</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 4: 桌面应用</div>
+              <div class="phase-duration">1-2周 · 待开发</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>AI教师推荐Agent · Phase 1 数据层与基础设施 · 2026</p>
+    </footer>
+  </div>
+
+  <script>
+    // Animate progress bar on load
+    setTimeout(() => {
+      document.querySelector('.progress-fill').style.width = '25%';
+    }, 500);
+
+    // Add subtle parallax effect
+    document.addEventListener('mousemove', (e) => {
+      const x = e.clientX / window.innerWidth;
+      const y = e.clientY / window.innerHeight;
+      document.querySelector('.bg-pattern').style.transform = `translate(${x * 20}px, ${y * 20}px)`;
+    });
+  </script>
+</body>
+</html>
